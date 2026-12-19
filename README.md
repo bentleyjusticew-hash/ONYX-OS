@@ -1,64 +1,74 @@
 # ONYX OS
 
-ONYX OS is a custom desktop environment prototype. Version 0.3 continues the Windows desktop prototype while adding cross-platform packaging groundwork for a future Linux-based standalone OS.
+ONYX OS is becoming a standalone Linux operating system. The project now includes a Debian-based live-image build alongside the earlier Electron desktop prototype.
 
-## Version 0.3 preview
+## Linux OS foundation
 
-- Discord launch shortcut in the desktop, Start menu, dock and Game Center
-- Game Center shortcuts for Roblox, Steam, Discord and Opera GX
-- Live CPU and memory overview and system details
-- Start menu app search, quick settings and persistent accent themes
-- Safe preload bridge with context isolation and renderer Node integration disabled
-- Linux AppImage and Debian package build targets
-- Windows NSIS installer target
+The standalone system is based on **Debian GNU/Linux 13 (Trixie), amd64**, with a customized XFCE desktop as the first desktop foundation. This gives ONYX a real Linux kernel, boot process, hardware/driver stack, package management and desktop session without having to write an entire kernel from scratch.
 
-## Roadmap toward a standalone OS
+The live image configuration is in `config/`:
 
-The long-term plan is a Linux-based ONYX operating system that boots directly on supported hardware, with its own desktop, installer, update system, settings, networking, audio, file manager and software center. This repository is not yet a bootable operating system.
+- `config/auto/config` — live-build image configuration and hybrid ISO boot settings.
+- `config/package-lists/onyx-desktop.list.chroot` — desktop, networking, audio, firmware, utilities and gaming packages.
+- `config/includes.chroot/` — default desktop shortcuts and welcome entry.
+- `config/hooks/live/` — first-boot desktop defaults and ONYX branding.
 
-Planned milestones:
-1. Complete the desktop environment and app management experience.
-2. Create a Linux live image and installer based on a supported Linux distribution.
-3. Test graphics, Wi-Fi, audio, sleep, storage and input support on target hardware.
-4. Integrate a curated software center and supported gaming stack.
-5. Add safe system updates, recovery tools and first-run setup.
+The initial image uses XFCE with a dark theme as a dependable base. The next stage is replacing more of the stock desktop experience with a dedicated ONYX shell, custom login/boot artwork, first-run setup, software center and update/recovery UI.
 
-## Default app intentions
+## Build the bootable ISO
 
-- Discord for chat and voice
-- Steam for games and game updates
-- Opera GX as the preferred browser
-- File Manager, Settings, System Monitor, Game Center and ONYX AI
+GitHub Actions builds the live ISO automatically when Linux image configuration changes, or you can start it manually:
 
-Apps such as Discord, Steam and Opera GX must be installed for their launch shortcuts to work. A future OS image can bundle supported applications or offer them during first-run setup, subject to each app's Linux support and distribution terms.
+1. Open the [Actions page](https://github.com/bentleyjusticew-hash/ONYX-OS/actions).
+2. Select **Build ONYX OS Live ISO**.
+3. Choose **Run workflow**.
+4. When the workflow succeeds, open its run and download the **ONYX-OS-Live-ISO** artifact.
 
-## Requirements
+The workflow should produce `live-image-amd64.hybrid.iso` plus a SHA-256 checksum. This is a bootable live-system preview, not yet a polished production installer. Test it from a USB in live mode first; do not replace an existing operating system or repartition a drive based on this early build.
 
-- Windows 10 or 11 for the current Windows preview
-- Node.js 22 LTS or newer
-- npm
+You can also build on a Debian-based amd64 machine with `live-build`, `debootstrap`, `squashfs-tools` and `xorriso` installed:
 
-## Run locally
+```bash
+chmod +x config/auto/config config/hooks/live/*.hook.chroot
+sudo lb clean --purge
+sudo lb config
+sudo lb build
+```
+
+## Included software foundation
+
+The live image is configured with XFCE, LightDM, Xorg, NetworkManager, PipeWire audio, Bluetooth tools, common firmware, Firefox ESR, Thunar, terminal and archive tools, GParted, Timeshift, Flatpak, Steam installer, GameMode and MangoHud.
+
+Discord and Opera GX are intended default ONYX apps, but their proprietary Linux packages are not silently bundled from unofficial sources. They will be integrated through verified official packages or the ONYX software center in a later milestone. Steam availability depends on Debian's non-free repository and compatible graphics drivers.
+
+## Roadmap
+
+1. **Bootable Linux base** — Debian live ISO, XFCE session, firmware and core desktop apps.
+2. **ONYX desktop** — custom shell, taskbar/dock, application launcher, notifications, settings and themes.
+3. **First-run setup** — user creation, network setup, display/audio checks and hardware detection.
+4. **Software center** — verified app sources, updates, Discord, Steam, Opera GX and other supported apps.
+5. **Installer and recovery** — guided installation, restore points, recovery tools and safe update handling.
+6. **Gaming support** — Steam/Proton, controller support, Game Mode, GPU selection and performance controls.
+7. **Hardware validation** — test graphics, Wi-Fi, audio, suspend, battery, brightness and input on real PCs, including older NVIDIA Optimus laptops.
+
+## Earlier Electron preview
+
+The `src/` folder remains the ONYX desktop prototype for Windows and Linux. It is useful for UI development, but it is not the standalone OS and does not replace the host operating system.
+
+Run it with Node.js 22 LTS or newer:
 
 ```bash
 npm install
 npm start
 ```
 
-## Build
+Build desktop-app packages:
 
-Windows installer:
 ```bash
-npm run build
+npm run build       # Windows installer
+npm run build:linux # Linux AppImage and Debian package
 ```
 
-Linux AppImage and Debian package:
-```bash
-npm run build:linux
-```
+## Safety and status
 
-Build output is placed in `dist/`.
-
-## Safety and architecture
-
-The current preview is an Electron application running on the host operating system. It does not replace Windows, modify the Windows login screen, install drivers, or change startup settings. File access is limited to an allowlist of standard folders. Game shortcuts open normal clients or official services. The planned standalone ONYX OS will require a separate Linux distribution/image and hardware testing.
+The live ISO is an early development image. Hardware compatibility is not guaranteed. NVIDIA hybrid graphics, Wi-Fi, sleep/wake and installation need testing on target hardware. Back up important files before any OS installation. Keep your existing Windows installation until ONYX has been tested thoroughly and a recovery plan is ready.
