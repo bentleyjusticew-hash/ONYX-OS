@@ -3,13 +3,16 @@ package com.onyx.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.*
 import android.text.Editable
 import android.text.TextWatcher
@@ -18,197 +21,194 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val backgroundColor = Color.rgb(10, 10, 13)
-    private val secondaryText = Color.rgb(150, 150, 160)
-    private val accent = Color.rgb(232, 48, 70)
-    private lateinit var appList: LinearLayout
+    private val bg = Color.rgb(9, 10, 13)
+    private val primary = Color.rgb(245, 245, 248)
+    private val muted = Color.rgb(145, 146, 155)
+    private val red = Color.rgb(239, 48, 67)
+    private lateinit var clock: TextView
     private lateinit var search: EditText
-    private lateinit var scroll: ScrollView
-    private var apps: List<android.content.pm.ResolveInfo> = emptyList()
+    private lateinit var favorites: LinearLayout
+    private lateinit var list: LinearLayout
+    private var apps: List<ResolveInfo> = emptyList()
+    private val handler = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            if (::clock.isInitialized) clock.text = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
+            handler.postDelayed(this, 30000)
+        }
+    }
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private fun txt(s: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply { text=s; textSize=size; setTextColor(color); if (bold) setTypeface(typeface, Typeface.BOLD) }
+    private fun bgShape(color: Int, radius: Float) =
+        GradientDrawable().apply { setColor(color); cornerRadius=radius }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = backgroundColor
-        window.navigationBarColor = backgroundColor
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.let { 0 }
-        buildHome()
-        loadApps()
+        window.statusBarColor=bg
+        window.navigationBarColor=bg
+        window.decorView.systemUiVisibility=0
+        build()
+        refreshApps()
     }
 
-    private fun rounded(color: Int, radius: Float): GradientDrawable =
-        GradientDrawable().apply { setColor(color); cornerRadius = radius }
-
-    private fun text(value: String, size: Float, color: Int, bold: Boolean = false): TextView =
-        TextView(this).apply {
-            text = value
-            textSize = size
-            setTextColor(color)
-            if (bold) setTypeface(typeface, Typeface.BOLD)
+    private fun build() {
+        val root=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setBackgroundColor(bg)
+            setPadding(dp(25),dp(22),dp(22),dp(10))
         }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun buildHome() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(backgroundColor)
-            setPadding(dp(24), dp(26), dp(20), dp(12))
-        }
-
-        val top = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val brand = text("ONYX", 13f, accent, true).apply { letterSpacing = .24f }
-        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(text("•  YOUR SPACE", 10f, secondaryText, true))
+        val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+        top.addView(txt("ONYX",12f,red,true).apply { letterSpacing=.3f },LinearLayout.LayoutParams(0,-2,1f))
+        top.addView(txt("PERSONAL SPACE  /  01",9f,muted,true).apply { letterSpacing=.08f })
         root.addView(top)
 
-        val time = text(SimpleDateFormat("h:mm", Locale.getDefault()).format(Date()), 54f, Color.WHITE)
-        time.setPadding(0, dp(22), 0, 0)
-        root.addView(time)
+        clock=txt("",66f,primary).apply { includeFontPadding=false; setPadding(0,dp(27),0,0) }
+        root.addView(clock)
+        val date=txt(SimpleDateFormat("EEEE  •  MMMM d",Locale.getDefault()).format(Date()),14f,muted)
+        root.addView(date,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(25) })
 
-        val date = text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), 15f, secondaryText)
-        val dateParams = LinearLayout.LayoutParams(-1, -2)
-        dateParams.topMargin = dp(1)
-        dateParams.bottomMargin = dp(26)
-        root.addView(date, dateParams)
-
-        search = EditText(this).apply {
-            hint = "Search your apps"
-            setHintTextColor(Color.rgb(125, 125, 135))
-            setTextColor(Color.WHITE)
-            textSize = 15f
-            setSingleLine(true)
-            background = rounded(Color.rgb(27, 27, 33), dp(18).toFloat())
-            setPadding(dp(17), dp(12), dp(17), dp(12))
-            compoundDrawablePadding = dp(8)
+        search=EditText(this).apply {
+            hint="⌕   Search anything"
+            setHintTextColor(muted); setTextColor(primary); textSize=15f
+            setSingleLine(true); imeOptions=EditorInfo.IME_ACTION_SEARCH
+            background=bgShape(Color.rgb(27,28,34),dp(16).toFloat())
+            setPadding(dp(17),0,dp(17),0)
         }
-        root.addView(search, LinearLayout.LayoutParams(-1, dp(50)))
-        search.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                renderApps(s?.toString().orEmpty())
-            }
-            override fun afterTextChanged(s: Editable?) {}
+        root.addView(search,LinearLayout.LayoutParams(-1,dp(52)))
+
+        val favTitle=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+            setPadding(0,dp(25),0,dp(12))
+        }
+        favTitle.addView(txt("FAVOURITES",10f,muted,true).apply { letterSpacing=.16f },LinearLayout.LayoutParams(0,-2,1f))
+        favTitle.addView(txt("QUICK LAUNCH",9f,red,true).apply { letterSpacing=.08f })
+        root.addView(favTitle)
+        favorites=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
+        root.addView(favorites,LinearLayout.LayoutParams(-1,dp(82)))
+
+        val appTitle=LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+            setPadding(0,dp(22),0,dp(10))
+        }
+        appTitle.addView(txt("ALL APPS",10f,muted,true).apply { letterSpacing=.16f },LinearLayout.LayoutParams(0,-2,1f))
+        appTitle.addView(txt("A — Z",9f,muted,true))
+        root.addView(appTitle)
+
+        val scroll=ScrollView(this).apply { isVerticalScrollBarEnabled=false; isFillViewport=true }
+        list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        scroll.addView(list)
+        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+        root.addView(txt("TAP TO OPEN     •     LONG-PRESS FOR OPTIONS",8f,Color.rgb(82,84,94)).apply {
+            gravity=Gravity.CENTER; letterSpacing=.1f; setPadding(0,dp(12),0,dp(5))
         })
-
-        val section = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(25), 0, dp(10))
-        }
-        section.addView(text("ALL APPS", 11f, secondaryText, true), LinearLayout.LayoutParams(0, -2, 1f))
-        section.addView(text("A–Z", 10f, accent, true))
-        root.addView(section)
-
-        scroll = ScrollView(this).apply {
-            isFillViewport = true
-            clipToPadding = false
-            setVerticalScrollBarEnabled(false)
-        }
-        appList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(appList)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-        val footer = text("LONG-PRESS AN APP FOR OPTIONS", 9f, Color.rgb(95, 95, 105)).apply {
-            gravity = Gravity.CENTER
-            letterSpacing = .12f
-            setPadding(0, dp(12), 0, dp(4))
-        }
-        root.addView(footer)
         setContentView(root)
+        search.addTextChangedListener(object: TextWatcher {
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) { render(s?.toString().orEmpty()) }
+            override fun afterTextChanged(s:Editable?) {}
+        })
     }
 
-    private fun loadApps() {
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        apps = packageManager.queryIntentActivities(launcherIntent, PackageManager.MATCH_ALL)
-            .filter { it.activityInfo.packageName != packageName }
+    private fun refreshApps() {
+        val intent=Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        apps=packageManager.queryIntentActivities(intent,0)
+            .filter { it.activityInfo.packageName!=packageName }
             .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-        renderApps(search.text?.toString().orEmpty())
+        render(search.text?.toString().orEmpty())
     }
 
-    private fun renderApps(filter: String) {
-        if (!::appList.isInitialized) return
-        appList.removeAllViews()
-        val filtered = apps.filter {
-            it.loadLabel(packageManager).toString().contains(filter.trim(), true)
+    private fun launch(info: ResolveInfo) {
+        packageManager.getLaunchIntentForPackage(info.activityInfo.packageName)?.let {
+            try { startActivity(it) } catch (_:Exception) {}
         }
+    }
 
-        var previousLetter = ""
-        for (info in filtered) {
-            val name = info.loadLabel(packageManager).toString()
-            val firstLetter = name.firstOrNull()?.uppercaseChar()?.toString() ?: "#"
-            if (filter.isBlank() && firstLetter != previousLetter) {
-                val heading = text(firstLetter, 11f, accent, true)
-                heading.setPadding(dp(2), dp(13), 0, dp(4))
-                appList.addView(heading)
-                previousLetter = firstLetter
-            }
+    private fun appOptions(info: ResolveInfo) {
+        val name=info.loadLabel(packageManager).toString()
+        AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("Open app","App info")) { _,which ->
+            if (which==0) launch(info) else startActivity(Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.parse("package:"+info.activityInfo.packageName)))
+        }.show()
+    }
 
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(2), dp(8), dp(6), dp(8))
-                minimumHeight = dp(62)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    packageManager.getLaunchIntentForPackage(info.activityInfo.packageName)?.let {
-                        try { startActivity(it) } catch (_: Exception) {}
-                    }
-                }
-                setOnLongClickListener {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle(name)
-                        .setItems(arrayOf("Open", "App info")) { _, which ->
-                            if (which == 0) {
-                                packageManager.getLaunchIntentForPackage(info.activityInfo.packageName)?.let {
-                                    try { startActivity(it) } catch (_: Exception) {}
-                                }
-                            } else {
-                                val details = Intent(
-                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    android.net.Uri.parse("package:" + info.activityInfo.packageName)
-                                )
-                                startActivity(details)
-                            }
-                        }.show()
-                    true
-                }
-            }
-
-            val icon = ImageView(this).apply {
-                setImageDrawable(info.loadIcon(packageManager))
-                contentDescription = name
-                scaleType = ImageView.ScaleType.FIT_CENTER
-            }
-            row.addView(icon, LinearLayout.LayoutParams(dp(43), dp(43)))
-            val title = text(name, 16f, Color.rgb(242, 242, 246))
-            title.maxLines = 1
-            title.ellipsize = android.text.TextUtils.TruncateAt.END
-            val titleParams = LinearLayout.LayoutParams(0, -2, 1f)
-            titleParams.leftMargin = dp(17)
-            row.addView(title, titleParams)
-            row.addView(text("›", 24f, Color.rgb(85, 85, 96)))
-            appList.addView(row)
-            val divider = View(this).apply { setBackgroundColor(Color.rgb(34, 34, 41)) }
-            val dividerParams = LinearLayout.LayoutParams(-1, dp(1))
-            dividerParams.leftMargin = dp(60)
-            appList.addView(divider, dividerParams)
+    private fun makeAppRow(info: ResolveInfo): View {
+        val name=info.loadLabel(packageManager).toString()
+        return LinearLayout(this).apply {
+            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+            setPadding(dp(2),dp(8),dp(7),dp(8)); minimumHeight=dp(63)
+            isClickable=true; isFocusable=true
+            setOnClickListener { launch(info) }
+            setOnLongClickListener { appOptions(info); true }
+            addView(ImageView(this@MainActivity).apply {
+                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
+                scaleType=ImageView.ScaleType.FIT_CENTER
+            },LinearLayout.LayoutParams(dp(45),dp(45)))
+            addView(txt(name,16f,primary).apply {
+                maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END
+            },LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=dp(17) })
+            addView(txt("›",23f,Color.rgb(75,77,86)))
         }
+    }
 
-        if (filtered.isEmpty()) {
-            val empty = text("No apps found", 14f, secondaryText)
-            empty.gravity = Gravity.CENTER
-            empty.setPadding(0, dp(35), 0, dp(35))
-            appList.addView(empty)
+    private fun renderFavorites() {
+        favorites.removeAllViews()
+        val preferred=listOf("com.google.android.youtube","com.android.chrome","com.spotify.music","com.discord","com.google.android.apps.maps")
+        val pinned=preferred.mapNotNull { p -> apps.firstOrNull { it.activityInfo.packageName==p } }
+            .ifEmpty { apps.take(5) }.take(5)
+        pinned.forEach { info ->
+            val name=info.loadLabel(packageManager).toString()
+            val item=LinearLayout(this).apply {
+                orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+                isClickable=true; isFocusable=true
+                setOnClickListener { launch(info) }
+                setOnLongClickListener { appOptions(info); true }
+            }
+            item.addView(ImageView(this).apply {
+                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
+                scaleType=ImageView.ScaleType.FIT_CENTER
+            },LinearLayout.LayoutParams(dp(45),dp(45)))
+            item.addView(txt(name,9f,muted).apply {
+                gravity=Gravity.CENTER; maxLines=1
+                ellipsize=android.text.TextUtils.TruncateAt.END
+            },LinearLayout.LayoutParams(dp(62),dp(20)).apply { topMargin=dp(7) })
+            favorites.addView(item,LinearLayout.LayoutParams(0,-1,1f))
         }
+    }
+
+    private fun render(filter:String) {
+        if (!::list.isInitialized) return
+        val q=filter.trim()
+        favorites.visibility=if(q.isEmpty()) View.VISIBLE else View.GONE
+        if(q.isEmpty()) renderFavorites()
+        list.removeAllViews()
+        val shown=apps.filter { it.loadLabel(packageManager).toString().contains(q,true) }
+        var last=""
+        shown.forEach { info ->
+            val name=info.loadLabel(packageManager).toString()
+            val letter=name.firstOrNull()?.uppercaseChar()?.toString() ?: "#"
+            if(q.isEmpty() && letter!=last) {
+                list.addView(txt(letter,10f,red,true).apply { setPadding(dp(2),dp(12),0,dp(3)) })
+                last=letter
+            }
+            list.addView(makeAppRow(info))
+            list.addView(View(this).apply { setBackgroundColor(Color.rgb(34,35,42)) },
+                LinearLayout.LayoutParams(-1,dp(1)).apply { leftMargin=dp(62) })
+        }
+        if(shown.isEmpty()) list.addView(txt("No matching apps",14f,muted).apply {
+            gravity=Gravity.CENTER; setPadding(0,dp(35),0,dp(35))
+        })
     }
 
     override fun onResume() {
         super.onResume()
-        if (::appList.isInitialized) loadApps()
+        handler.removeCallbacks(tick); tick.run()
+        if(::list.isInitialized) refreshApps()
+    }
+    override fun onPause() {
+        handler.removeCallbacks(tick)
+        super.onPause()
     }
 }
