@@ -1,15 +1,22 @@
 #!/bin/sh
 set -e
+
+# Ignore host-specific live-build defaults. The build runs in Debian Trixie.
 lb config noauto \
+  --ignore-system-defaults \
   --mode debian \
   --distribution trixie \
   --architectures amd64 \
   --binary-images iso-hybrid \
   --archive-areas "main contrib non-free non-free-firmware" \
   --debian-installer live \
+  --debian-installer-distribution trixie \
   --debian-installer-gui true \
+  --firmware-binary true \
+  --firmware-chroot true \
   --bootappend-live "boot=live components quiet splash username=onyx hostname=onyx-os" \
   --apt-recommends true \
+  --memtest none \
   --iso-application "ONYX OS" \
   --iso-publisher "ONYX OS Project" \
   --iso-volume "ONYX_OS" \
