@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="desktop">
+  <div class="desktop" id="desktop">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">O</span><span>ONYX <b>OS</b></span></div>
-      <div class="topbar-center"><span class="status-dot"></span> SYSTEM ONLINE</div>
-      <div class="topbar-right"><span id="date"></span><strong id="clock"></strong></div>
+      <div class="topbar-center"><span class="status-dot"></span> SYSTEM ONLINE <span class="version">PREVIEW 0.2</span></div>
+      <div class="topbar-right"><span id="date"></span><strong id="clock"></strong><button class="icon-button" id="quick-button" title="Quick settings">☷</button></div>
     </header>
 
     <main class="workspace">
@@ -22,54 +22,52 @@
         <p class="subheading">A new space for your games, apps and everything you do.</p>
       </section>
 
-      <section class="desktop-grid" aria-label="Desktop applications">
-        <button class="app-tile featured" data-app="games">
-          <span class="tile-icon">▣</span><span class="tile-name">Game Center</span><small>Your games, together</small>
-        </button>
-        <button class="app-tile" id="opera-button">
-          <span class="tile-icon opera">◉</span><span class="tile-name">Opera GX</span><small>Open your browser</small>
-        </button>
-        <button class="app-tile" data-app="files">
-          <span class="tile-icon">▰</span><span class="tile-name">File Manager</span><small>Coming online soon</small>
-        </button>
-        <button class="app-tile" data-app="settings">
-          <span class="tile-icon">⚙</span><span class="tile-name">Settings</span><small>Personalise ONYX</small>
-        </button>
-        <button class="app-tile" data-app="monitor">
-          <span class="tile-icon">⌁</span><span class="tile-name">System Monitor</span><small>System tools</small>
-        </button>
-        <button class="app-tile" data-app="ai">
-          <span class="tile-icon">✳</span><span class="tile-name">ONYX AI</span><small>Your AI workspace</small>
-        </button>
+      <section class="widget-row">
+        <article class="widget-card system-widget">
+          <div class="widget-heading"><span class="eyebrow">SYSTEM OVERVIEW</span><span class="live-label"><i></i> LIVE</span></div>
+          <div class="metric-line"><span>CPU</span><b id="cpu-value">--%</b></div><div class="meter"><i id="cpu-meter"></i></div>
+          <div class="metric-line"><span>MEMORY</span><b id="memory-value">--%</b></div><div class="meter"><i id="memory-meter"></i></div>
+          <small id="system-caption">Reading system information…</small>
+        </article>
+        <article class="widget-card date-widget"><span class="eyebrow">TODAY</span><strong id="big-date">--</strong><span id="full-date"></span><button class="text-button" id="open-monitor">Open system monitor ↗</button></article>
       </section>
 
-      <aside class="system-card">
-        <div><p class="eyebrow">ONYX STATUS</p><h2>Everything in its place.</h2><p class="muted">This is the first foundation build. More desktop features are on the way.</p></div>
-        <div class="system-badge"><span class="status-dot"></span> READY</div>
-      </aside>
+      <div class="section-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Applications</h2></div><span class="section-note">PINNED TO DESKTOP</span></div>
+      <section class="desktop-grid" aria-label="Desktop applications">
+        <button class="app-tile featured" data-app="games"><span class="tile-icon">▣</span><span class="tile-name">Game Center</span><small>Roblox · Steam · Games</small></button>
+        <button class="app-tile" id="opera-button"><span class="tile-icon opera">◉</span><span class="tile-name">Opera GX</span><small>Your main browser</small></button>
+        <button class="app-tile" data-app="files"><span class="tile-icon">▰</span><span class="tile-name">File Manager</span><small>Browse your folders</small></button>
+        <button class="app-tile" data-app="settings"><span class="tile-icon">⚙</span><span class="tile-name">Settings</span><small>Personalise ONYX</small></button>
+        <button class="app-tile" data-app="monitor"><span class="tile-icon">⌁</span><span class="tile-name">System Monitor</span><small>Live PC information</small></button>
+        <button class="app-tile" data-app="ai"><span class="tile-icon">✳</span><span class="tile-name">ONYX AI</span><small>AI workspace · planned</small></button>
+      </section>
+
+      <aside class="system-card"><div><p class="eyebrow">ONYX DESKTOP</p><h2>One place for your PC.</h2><p class="muted">Your Windows apps stay available while ONYX brings your workspace together.</p></div><div class="system-badge"><span class="status-dot"></span> RUNNING</div></aside>
     </main>
 
     <nav class="dock" aria-label="ONYX taskbar">
-      <button class="dock-start" id="start-button" aria-label="Open Start menu">O</button>
-      <span class="dock-divider"></span>
-      <button class="dock-app active" id="dock-home" title="ONYX Desktop">⌂</button>
-      <button class="dock-app" id="dock-opera" title="Opera GX">◉</button>
-      <div class="dock-spacer"></div>
-      <span class="dock-tray">● <span id="tray-time"></span></span>
+      <button class="dock-start" id="start-button" aria-label="Open Start menu">O</button><span class="dock-divider"></span>
+      <button class="dock-app active" id="dock-home" title="ONYX Desktop">⌂</button><button class="dock-app" id="dock-opera" title="Opera GX">◉</button><button class="dock-app" id="dock-games" title="Game Center">▣</button>
+      <div class="dock-spacer"></div><button class="tray-button" id="tray-button"><span class="status-dot"></span><span id="tray-time"></span>⌃</button>
     </nav>
 
     <section class="start-menu hidden" id="start-menu">
       <div class="start-heading"><div class="brand-mark">O</div><div><b>ONYX OS</b><small>Quick launch</small></div></div>
-      <button class="start-item" id="start-opera"><span>◉</span> Opera GX <small>Browser</small></button>
-      <button class="start-item" data-app="games"><span>▣</span> Game Center <small>Library</small></button>
-      <button class="start-item" data-app="settings"><span>⚙</span> Settings <small>Personalise</small></button>
+      <input class="start-search" id="app-search" placeholder="Search apps…" autocomplete="off">
+      <div id="start-app-list">
+        <button class="start-item" data-launch="opera"><span>◉</span> Opera GX <small>Browser</small></button>
+        <button class="start-item" data-app="games"><span>▣</span> Game Center <small>Library</small></button>
+        <button class="start-item" data-app="files"><span>▰</span> File Manager <small>Folders</small></button>
+        <button class="start-item" data-app="settings"><span>⚙</span> Settings <small>Personalise</small></button>
+        <button class="start-item" data-app="monitor"><span>⌁</span> System Monitor <small>PC status</small></button>
+      </div>
       <div class="start-footer">WINDOWS DESKTOP SHELL · PREVIEW</div>
     </section>
 
+    <section class="quick-panel hidden" id="quick-panel"><div class="panel-heading"><b>Quick settings</b><button class="icon-button" id="quick-close">×</button></div><p class="muted">ONYX desktop preferences</p><button class="quick-action" id="quick-theme">Toggle accent theme <span>◈</span></button><button class="quick-action" id="quick-monitor">System monitor <span>⌁</span></button><button class="quick-action" id="quick-files">Open Downloads <span>↗</span></button></section>
+
     <div class="toast hidden" id="toast" role="status"></div>
-    <div class="app-modal hidden" id="app-modal" role="dialog" aria-modal="true">
-      <div class="modal-window"><div class="modal-title"><span id="modal-title">Application</span><button id="modal-close" aria-label="Close">×</button></div><div class="modal-content" id="modal-content"></div></div>
-    </div>
+    <div class="app-modal hidden" id="app-modal" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-title"><span id="modal-title">Application</span><button id="modal-close" aria-label="Close">×</button></div><div class="modal-content" id="modal-content"></div></div></div>
   </div>
   <script src="renderer.js"></script>
 </body>
