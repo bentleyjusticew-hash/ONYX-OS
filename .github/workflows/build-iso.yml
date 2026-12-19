@@ -1,0 +1,53 @@
+name: Build ONYX OS Live ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "config/**"
+      - ".github/workflows/build-iso.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-live-iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out ONYX OS
+        uses: actions/checkout@v4
+
+      - name: Install Debian live-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
+
+      - name: Prepare live-build configuration
+        run: |
+          chmod +x config/auto/config
+          chmod +x config/hooks/live/*.hook.chroot
+
+      - name: Build bootable ONYX OS ISO
+        run: |
+          sudo lb clean --purge || true
+          sudo lb config
+          sudo lb build
+
+      - name: Verify ISO output
+        run: |
+          test -s live-image-amd64.hybrid.iso
+          file live-image-amd64.hybrid.iso
+          sha256sum live-image-amd64.hybrid.iso | tee ONYX-OS-Live-ISO.sha256
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ONYX-OS-Live-ISO
+          path: |
+            live-image-amd64.hybrid.iso
+            ONYX-OS-Live-ISO.sha256
+          if-no-files-found: error
+          retention-days: 14
