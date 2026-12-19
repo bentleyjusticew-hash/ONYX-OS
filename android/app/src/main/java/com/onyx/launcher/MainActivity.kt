@@ -59,7 +59,7 @@ class MainActivity : Activity() {
 
         search = EditText(this).apply {
             hint = "Search apps"; setHintTextColor(Color.GRAY); setTextColor(Color.WHITE)
-            textSize = 15f; singleLine = true; setPadding(18, 12, 18, 12)
+            textSize = 15f; setSingleLine(true); setPadding(18, 12, 18, 12)
             background = rounded(panel, 22f)
         }
         val sp = LinearLayout.LayoutParams(-1, -2); sp.topMargin = 22
