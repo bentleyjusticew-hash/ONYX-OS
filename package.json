@@ -1,6 +1,6 @@
 {
   "name": "onyx-os",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ONYX OS - a custom Windows desktop shell experience",
   "main": "src/main.js",
   "scripts": {
@@ -26,6 +26,12 @@
       "target": [
         "nsis"
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     }
   }
 }
