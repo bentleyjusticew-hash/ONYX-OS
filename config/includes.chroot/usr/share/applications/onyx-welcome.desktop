@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ONYX Welcome
+Comment=Open ONYX OS project and setup information
+Exec=exo-open https://github.com/bentleyjusticew-hash/ONYX-OS
+Icon=computer
+Terminal=false
+Categories=System;
