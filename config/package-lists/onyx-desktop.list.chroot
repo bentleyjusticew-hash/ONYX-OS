@@ -1,0 +1,62 @@
+# Base desktop and session
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+xfce4
+xfce4-goodies
+lightdm
+lightdm-gtk-greeter
+xorg
+xserver-xorg
+dbus-x11
+
+# Hardware, networking and audio
+network-manager
+network-manager-gnome
+wpasupplicant
+wireless-tools
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-nvidia-graphics
+pipewire-audio
+pavucontrol
+bluez
+blueman
+acpi
+brightnessctl
+
+# Everyday tools
+firefox-esr
+thunar
+xfce4-terminal
+mousepad
+ristretto
+file-roller
+gnome-disk-utility
+gparted
+timeshift
+flatpak
+software-properties-gtk
+synaptic
+curl
+wget
+git
+unzip
+p7zip-full
+htop
+neofetch
+
+# Gaming foundation
+steam-installer
+gamemode
+mangohud
+
+# Installer and recovery
+calamares
+grub-efi-amd64
+os-prober
