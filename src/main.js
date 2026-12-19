@@ -15,6 +15,15 @@ function findOperaGX() {
   return candidates.find((candidate) => fs.existsSync(candidate));
 }
 
+function findDiscord() {
+  const candidates = [
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Discord", "Update.exe"),
+    process.env.PROGRAMFILES && path.join(process.env.PROGRAMFILES, "Discord", "Update.exe"),
+    process.env["PROGRAMFILES(X86)"] && path.join(process.env["PROGRAMFILES(X86)"], "Discord", "Update.exe")
+  ].filter(Boolean);
+  return candidates.find((candidate) => fs.existsSync(candidate));
+}
+
 function getKnownFolders() {
   return {
     home: app.getPath("home"),
@@ -103,6 +112,23 @@ ipcMain.handle("onyx:open-opera-gx", async () => {
     return { ok: true };
   } catch {
     return { ok: false, message: "Could not start Opera GX." };
+  }
+});
+
+ipcMain.handle("onyx:open-discord", async () => {
+  try {
+    if (process.platform === "win32") {
+      const discordPath = findDiscord();
+      if (discordPath) {
+        const child = spawn(discordPath, ["--processStart", "Discord.exe"], { detached: true, stdio: "ignore" });
+        child.unref();
+        return { ok: true };
+      }
+    }
+    await shell.openExternal("discord://");
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Discord could not be opened. Install Discord and try again." };
   }
 });
 
