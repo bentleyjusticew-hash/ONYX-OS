@@ -67,63 +67,70 @@ class MainActivity : Activity() {
     }
 
     private fun build() {
-        val root=LinearLayout(this).apply {
-            orientation=LinearLayout.VERTICAL
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(dp(22),dp(18),dp(22),dp(12))
+            setPadding(dp(20), dp(14), dp(20), dp(10))
         }
         rootView = root
         applyWallpaper()
-        val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        top.addView(txt("onyx",17f,primary,true).apply { letterSpacing=.04f },LinearLayout.LayoutParams(0,-2,1f))
-        top.addView(txt("⚙",21f,muted,true).apply {
-            letterSpacing=.08f; isClickable=true; setPadding(dp(12),dp(6),0,dp(6))
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(TextView(this).apply {
+            text = "O"; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(red) }
+        }, LinearLayout.LayoutParams(dp(36), dp(36)))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
+        brand.addView(txt("ONYX", 15f, primary, true).apply { letterSpacing = .16f })
+        brand.addView(txt("HOME", 9f, muted, true).apply { letterSpacing = .18f })
+        top.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(TextView(this).apply {
+            text = "⚙"; textSize = 19f; gravity = Gravity.CENTER; setTextColor(primary)
+            background = bgShape(Color.rgb(29,30,36), dp(15).toFloat())
             setOnClickListener { showCustomize() }
-        })
+        }, LinearLayout.LayoutParams(dp(42), dp(42)))
         root.addView(top)
 
-        clock=txt("",prefs.getFloat("clock_size",66f),prefs.getInt("clock_color",primary)).apply { includeFontPadding=false; setPadding(0,dp(22),0,0); typeface=clockTypeface() }
-        root.addView(clock)
-        val date=txt(SimpleDateFormat("EEEE, MMMM d",Locale.getDefault()).format(Date()),13f,muted)
-        root.addView(date,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(22) })
-        widgetArea=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(0,0,0,dp(10)) }
-        root.addView(widgetArea,LinearLayout.LayoutParams(-1,-2))
+        val clockPanel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(2), dp(24), 0, dp(18)) }
+        clock = txt("", prefs.getFloat("clock_size", 58f), prefs.getInt("clock_color", primary)).apply {
+            includeFontPadding = false; typeface = clockTypeface()
+        }
+        clockPanel.addView(clock)
+        clockPanel.addView(txt(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), 12f, muted).apply { setPadding(dp(2), dp(7), 0, 0) })
+        root.addView(clockPanel)
+
+        widgetArea = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0,0,0,dp(10)) }
+        root.addView(widgetArea, LinearLayout.LayoutParams(-1,-2))
         restoreWidgets()
 
-        search=EditText(this).apply {
-            hint="Search apps"
-            setHintTextColor(muted); setTextColor(primary); textSize=15f
-            setSingleLine(true); imeOptions=EditorInfo.IME_ACTION_SEARCH
-            background=bgShape(Color.rgb(24,25,30),dp(14).toFloat())
-            setPadding(dp(16),0,dp(16),0)
+        val searchWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            background = bgShape(Color.rgb(27,28,34), dp(17).toFloat()); setPadding(dp(15),0,dp(12),0)
         }
-        root.addView(search,LinearLayout.LayoutParams(-1,dp(52)))
-
-        val favTitle=LinearLayout(this).apply {
-            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(0,dp(20),0,dp(9))
+        searchWrap.addView(txt("⌕",25f,muted), LinearLayout.LayoutParams(dp(28),-2))
+        search = EditText(this).apply {
+            hint = "Find an app"; setHintTextColor(muted); setTextColor(primary); textSize = 14f
+            setSingleLine(true); imeOptions = EditorInfo.IME_ACTION_SEARCH; background = null; setPadding(dp(5),0,0,0)
         }
-        favTitle.addView(txt("Favourites",14f,primary,true),LinearLayout.LayoutParams(0,-2,1f))
-        favTitle.addView(txt("Edit",11f,red,true).apply { isClickable=true; setOnClickListener { showCustomize() } })
-        root.addView(favTitle)
-        favorites=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        root.addView(favorites,LinearLayout.LayoutParams(-1,dp(76)))
+        searchWrap.addView(search, LinearLayout.LayoutParams(0,-1,1f))
+        root.addView(searchWrap, LinearLayout.LayoutParams(-1,dp(52)))
 
-        val appTitle=LinearLayout(this).apply {
-            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(0,dp(22),0,dp(10))
-        }
-        appTitle.addView(txt("All apps",14f,primary,true),LinearLayout.LayoutParams(0,-2,1f))
-        appTitle.addView(txt("${apps.size}",11f,muted))
-        root.addView(appTitle)
+        val favHeader = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2),dp(22),dp(2),dp(10)) }
+        favHeader.addView(txt("Pinned",14f,primary,true), LinearLayout.LayoutParams(0,-2,1f))
+        favHeader.addView(txt("EDIT",10f,red,true).apply { letterSpacing=.12f; setOnClickListener { showCustomize() } })
+        root.addView(favHeader)
+        favorites = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        root.addView(favorites, LinearLayout.LayoutParams(-1,dp(82)))
 
-        val scroll=ScrollView(this).apply { isVerticalScrollBarEnabled=false; isFillViewport=true }
-        list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val appHeader = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2),dp(20),dp(2),dp(9)) }
+        appHeader.addView(txt("Applications",14f,primary,true), LinearLayout.LayoutParams(0,-2,1f))
+        appHeader.addView(txt("A–Z",10f,muted,true).apply { letterSpacing=.1f })
+        root.addView(appHeader)
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled=false; isFillViewport=true }
+        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list)
-        root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-        
+        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
         setContentView(root)
-        search.addTextChangedListener(object: TextWatcher {
+        search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) { render(s?.toString().orEmpty()) }
             override fun afterTextChanged(s:Editable?) {}
@@ -166,22 +173,21 @@ class MainActivity : Activity() {
     }
 
     private fun makeAppRow(info: ResolveInfo): View {
-        val name=info.loadLabel(packageManager).toString()
+        val name = info.loadLabel(packageManager).toString()
         return LinearLayout(this).apply {
-            orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(dp(2),dp(7),dp(7),dp(7)); minimumHeight=dp(58)
-            isClickable=true; isFocusable=true
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10),dp(8),dp(12),dp(8))
+            background = bgShape(Color.rgb(20,21,26),dp(15).toFloat())
+            isClickable = true; isFocusable = true
             setOnClickListener { launch(info) }
             setOnLongClickListener { appOptions(info); true }
             addView(ImageView(this@MainActivity).apply {
-                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
-                scaleType=ImageView.ScaleType.FIT_CENTER
-            },LinearLayout.LayoutParams(dp(42),dp(42)))
-            addView(txt(name,15f,primary).apply {
-                maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END
-            },LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=dp(15) })
-            addView(txt("›",21f,Color.rgb(90,92,101)))
-        }
+                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name; scaleType=ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(dp(40),dp(40)))
+            addView(txt(name,14f,primary,true).apply { maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END },
+                LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=dp(13) })
+            addView(txt("›",22f,muted))
+        }.also { it.layoutParams=LinearLayout.LayoutParams(-1,dp(58)).apply { bottomMargin=dp(7) } }
     }
 
     private fun toggleFavourite(info: ResolveInfo) {
@@ -209,22 +215,20 @@ class MainActivity : Activity() {
         val pinnedPackages = prefs.getStringSet("favorites", emptySet()) ?: emptySet()
         val pinned = apps.filter { it.activityInfo.packageName in pinnedPackages }.take(5)
         pinned.forEach { info ->
-            val name=info.loadLabel(packageManager).toString()
-            val item=LinearLayout(this).apply {
-                orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
-                isClickable=true; isFocusable=true
-                setOnClickListener { launch(info) }
-                setOnLongClickListener { appOptions(info); true }
+            val name = info.loadLabel(packageManager).toString()
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                background = bgShape(Color.rgb(23,24,30),dp(16).toFloat())
+                isClickable = true; isFocusable = true
+                setOnClickListener { launch(info) }; setOnLongClickListener { appOptions(info); true }
             }
             item.addView(ImageView(this).apply {
-                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
-                scaleType=ImageView.ScaleType.FIT_CENTER
-            },LinearLayout.LayoutParams(dp(45),dp(45)))
-            item.addView(txt(name,10f,muted).apply {
-                gravity=Gravity.CENTER; maxLines=1
-                ellipsize=android.text.TextUtils.TruncateAt.END
-            },LinearLayout.LayoutParams(dp(64),dp(20)).apply { topMargin=dp(6) })
-            favorites.addView(item,LinearLayout.LayoutParams(0,-1,1f))
+                setImageDrawable(info.loadIcon(packageManager)); contentDescription=name; scaleType=ImageView.ScaleType.FIT_CENTER
+            }, LinearLayout.LayoutParams(dp(35),dp(35)))
+            item.addView(txt(name,9f,muted).apply {
+                gravity=Gravity.CENTER; maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(dp(66),dp(17)).apply { topMargin=dp(5) })
+            favorites.addView(item,LinearLayout.LayoutParams(0,dp(78)).apply { weight=1f; marginEnd=dp(7) })
         }
     }
 
@@ -240,12 +244,10 @@ class MainActivity : Activity() {
             val name=info.loadLabel(packageManager).toString()
             val letter=name.firstOrNull()?.uppercaseChar()?.toString() ?: "#"
             if(q.isEmpty() && letter!=last) {
-                list.addView(txt(letter,10f,red,true).apply { setPadding(dp(2),dp(10),0,dp(4)) })
+                list.addView(txt(letter,10f,red,true).apply { letterSpacing=.14f; setPadding(dp(3),dp(9),0,dp(5)) })
                 last=letter
             }
             list.addView(makeAppRow(info))
-            list.addView(View(this).apply { setBackgroundColor(Color.rgb(31,32,38)) },
-                LinearLayout.LayoutParams(-1,dp(1)).apply { leftMargin=dp(62) })
         }
         if(shown.isEmpty()) list.addView(txt("No matching apps",14f,muted).apply {
             gravity=Gravity.CENTER; setPadding(0,dp(35),0,dp(35))
