@@ -1,15 +1,22 @@
 # ONYX OS
 
-ONYX OS is an Electron-based Windows desktop shell concept with a dark gaming-inspired interface.
+ONYX OS is an Electron-based Windows desktop shell experience with a dark gaming-inspired interface.
 
-## Current status
+## Version 0.2 preview
 
-Early foundation build. This is an application running on top of Windows, not a replacement operating system or Windows kernel.
+- Redesigned desktop with live date and clock
+- Start menu with app search
+- Quick settings panel
+- Three persistent accent themes: Blood Red, Solar Sunset and Dark Violet
+- Game Center shortcuts for Roblox, Steam and Opera GX
+- File Manager shortcuts that open common Windows folders in File Explorer
+- Live CPU and memory overview, plus detailed system information
+- Secure preload bridge with context isolation and renderer Node integration disabled
 
 ## Requirements
 
 - Windows 10 or 11
-- Node.js LTS
+- Node.js 22 LTS or newer
 - npm
 
 ## Run locally
@@ -27,14 +34,6 @@ npm run build
 
 The installer output will be placed in `dist/`.
 
-## Current foundation
+## Important
 
-- ONYX desktop interface
-- Start menu and taskbar
-- Clock and date
-- Built-in app panels (initial UI)
-- Opera GX launch integration when Opera GX is installed in a standard Windows location
-
-## Safety and recovery
-
-The first version runs as a normal desktop application. It does not replace Windows Explorer, change the Windows login screen, or alter startup settings. Optional shell integration will be designed separately with a clear way to return to the normal Windows desktop.
+This is a desktop application running on top of Windows, not a replacement operating system or Windows kernel. The current preview does not replace Explorer, change the Windows login screen, or alter startup settings. All folder access uses a fixed allowlist of standard Windows folders; game shortcuts open their normal installed clients or official web pages.
