@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a0e">
+  <title>ONYX OS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desktop">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">O</span><span>ONYX <b>OS</b></span></div>
+      <div class="topbar-center"><span class="status-dot"></span> SYSTEM ONLINE</div>
+      <div class="topbar-right"><span id="date"></span><strong id="clock"></strong></div>
+    </header>
+
+    <main class="workspace">
+      <section class="welcome">
+        <p class="eyebrow">YOUR DESKTOP. YOUR RULES.</p>
+        <h1>Welcome to <span>ONYX.</span></h1>
+        <p class="subheading">A new space for your games, apps and everything you do.</p>
+      </section>
+
+      <section class="desktop-grid" aria-label="Desktop applications">
+        <button class="app-tile featured" data-app="games">
+          <span class="tile-icon">▣</span><span class="tile-name">Game Center</span><small>Your games, together</small>
+        </button>
+        <button class="app-tile" id="opera-button">
+          <span class="tile-icon opera">◉</span><span class="tile-name">Opera GX</span><small>Open your browser</small>
+        </button>
+        <button class="app-tile" data-app="files">
+          <span class="tile-icon">▰</span><span class="tile-name">File Manager</span><small>Coming online soon</small>
+        </button>
+        <button class="app-tile" data-app="settings">
+          <span class="tile-icon">⚙</span><span class="tile-name">Settings</span><small>Personalise ONYX</small>
+        </button>
+        <button class="app-tile" data-app="monitor">
+          <span class="tile-icon">⌁</span><span class="tile-name">System Monitor</span><small>System tools</small>
+        </button>
+        <button class="app-tile" data-app="ai">
+          <span class="tile-icon">✳</span><span class="tile-name">ONYX AI</span><small>Your AI workspace</small>
+        </button>
+      </section>
+
+      <aside class="system-card">
+        <div><p class="eyebrow">ONYX STATUS</p><h2>Everything in its place.</h2><p class="muted">This is the first foundation build. More desktop features are on the way.</p></div>
+        <div class="system-badge"><span class="status-dot"></span> READY</div>
+      </aside>
+    </main>
+
+    <nav class="dock" aria-label="ONYX taskbar">
+      <button class="dock-start" id="start-button" aria-label="Open Start menu">O</button>
+      <span class="dock-divider"></span>
+      <button class="dock-app active" id="dock-home" title="ONYX Desktop">⌂</button>
+      <button class="dock-app" id="dock-opera" title="Opera GX">◉</button>
+      <div class="dock-spacer"></div>
+      <span class="dock-tray">● <span id="tray-time"></span></span>
+    </nav>
+
+    <section class="start-menu hidden" id="start-menu">
+      <div class="start-heading"><div class="brand-mark">O</div><div><b>ONYX OS</b><small>Quick launch</small></div></div>
+      <button class="start-item" id="start-opera"><span>◉</span> Opera GX <small>Browser</small></button>
+      <button class="start-item" data-app="games"><span>▣</span> Game Center <small>Library</small></button>
+      <button class="start-item" data-app="settings"><span>⚙</span> Settings <small>Personalise</small></button>
+      <div class="start-footer">WINDOWS DESKTOP SHELL · PREVIEW</div>
+    </section>
+
+    <div class="toast hidden" id="toast" role="status"></div>
+    <div class="app-modal hidden" id="app-modal" role="dialog" aria-modal="true">
+      <div class="modal-window"><div class="modal-title"><span id="modal-title">Application</span><button id="modal-close" aria-label="Close">×</button></div><div class="modal-content" id="modal-content"></div></div>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
