@@ -1,0 +1,29 @@
+#!/bin/bash
+set -e
+mkdir -p /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Adwaita-dark"/>
+    <property name="IconThemeName" type="string" value="Adwaita"/>
+  </property>
+</channel>
+EOF
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Default-hdpi"/>
+    <property name="title_alignment" type="string" value="center"/>
+  </property>
+</channel>
+EOF
+cat > /etc/issue <<'EOF'
+ONYX OS - Linux Desktop Preview
+Community build based on Debian GNU/Linux.
+EOF
+# Give the live desktop a recognizable dark terminal greeting.
+cat > /etc/skel/.bashrc-onyx <<'EOF'
+printf '\\033[31mONYX OS\\033[0m  |  Welcome to your desktop.\\n'
+EOF
