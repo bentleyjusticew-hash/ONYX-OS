@@ -138,7 +138,6 @@ $("quick-files").addEventListener("click", () => openFolder("downloads"));
 $("discord-button").addEventListener("click", launchDiscord);
 $("dock-discord").addEventListener("click", launchDiscord);
 $("dock-opera").addEventListener("click", launchOpera);
-$("dock-opera").addEventListener("click", launchOpera);
 $("dock-games").addEventListener("click", () => openApp("games"));
 $("open-monitor").addEventListener("click", () => openApp("monitor"));
 $("modal-close").addEventListener("click", () => modal.classList.add("hidden"));
