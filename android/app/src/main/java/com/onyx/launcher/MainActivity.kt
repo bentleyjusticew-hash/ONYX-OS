@@ -122,6 +122,12 @@ class MainActivity : Activity() {
             .filter { it.activityInfo.packageName!=packageName }
             .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (!prefs.getBoolean("favorites_initialized", false)) {
+            val preferred = listOf("com.google.android.youtube", "com.android.chrome", "com.spotify.music", "com.discord", "com.google.android.apps.maps")
+            val initial = preferred.filter { pkg -> apps.any { it.activityInfo.packageName == pkg } }
+                .ifEmpty { apps.take(5).map { it.activityInfo.packageName } }
+            prefs.edit().putStringSet("favorites", initial.toSet()).putBoolean("favorites_initialized", true).apply()
+        }
         render(search.text?.toString().orEmpty())
     }
 
