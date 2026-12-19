@@ -15,26 +15,26 @@ permissions:
 jobs:
   build-live-iso:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Check out ONYX OS
         uses: actions/checkout@v4
 
-      - name: Install Debian live-build tools
+      - name: Build Debian Trixie live system in a clean container
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
-
-      - name: Prepare live-build configuration
-        run: |
-          chmod +x config/auto/config
-          chmod +x config/hooks/live/*.hook.chroot
-
-      - name: Build bootable ONYX OS ISO
-        run: |
-          sudo lb clean --purge || true
-          sudo lb config
-          sudo lb build
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/build" \
+            -w /build \
+            debian:trixie bash -euxo pipefail -c '
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin
+              chmod +x config/auto/config
+              chmod +x config/hooks/live/*.hook.chroot
+              lb clean --purge || true
+              lb config
+              lb build
+            '
 
       - name: Verify ISO output
         run: |
