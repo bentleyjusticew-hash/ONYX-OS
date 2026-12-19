@@ -70,60 +70,58 @@ class MainActivity : Activity() {
         val root=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(dp(25),dp(22),dp(22),dp(10))
+            setPadding(dp(22),dp(18),dp(22),dp(12))
         }
         rootView = root
         applyWallpaper()
         val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        top.addView(txt("ONYX",12f,red,true).apply { letterSpacing=.3f },LinearLayout.LayoutParams(0,-2,1f))
-        top.addView(txt("CUSTOMIZE  ✦",9f,red,true).apply {
-            letterSpacing=.08f; isClickable=true; setPadding(dp(10),dp(8),0,dp(8))
+        top.addView(txt("onyx",17f,primary,true).apply { letterSpacing=.04f },LinearLayout.LayoutParams(0,-2,1f))
+        top.addView(txt("⚙",21f,muted,true).apply {
+            letterSpacing=.08f; isClickable=true; setPadding(dp(12),dp(6),0,dp(6))
             setOnClickListener { showCustomize() }
         })
         root.addView(top)
 
-        clock=txt("",prefs.getFloat("clock_size",66f),prefs.getInt("clock_color",primary)).apply { includeFontPadding=false; setPadding(0,dp(27),0,0); typeface=clockTypeface() }
+        clock=txt("",prefs.getFloat("clock_size",66f),prefs.getInt("clock_color",primary)).apply { includeFontPadding=false; setPadding(0,dp(22),0,0); typeface=clockTypeface() }
         root.addView(clock)
-        val date=txt(SimpleDateFormat("EEEE  •  MMMM d",Locale.getDefault()).format(Date()),14f,muted)
-        root.addView(date,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(18) })
+        val date=txt(SimpleDateFormat("EEEE, MMMM d",Locale.getDefault()).format(Date()),13f,muted)
+        root.addView(date,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(22) })
         widgetArea=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(0,0,0,dp(10)) }
         root.addView(widgetArea,LinearLayout.LayoutParams(-1,-2))
         restoreWidgets()
 
         search=EditText(this).apply {
-            hint="⌕   Search anything"
+            hint="Search apps"
             setHintTextColor(muted); setTextColor(primary); textSize=15f
             setSingleLine(true); imeOptions=EditorInfo.IME_ACTION_SEARCH
-            background=bgShape(Color.rgb(27,28,34),dp(16).toFloat())
-            setPadding(dp(17),0,dp(17),0)
+            background=bgShape(Color.rgb(24,25,30),dp(14).toFloat())
+            setPadding(dp(16),0,dp(16),0)
         }
         root.addView(search,LinearLayout.LayoutParams(-1,dp(52)))
 
         val favTitle=LinearLayout(this).apply {
             orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(0,dp(25),0,dp(12))
+            setPadding(0,dp(20),0,dp(9))
         }
-        favTitle.addView(txt("FAVOURITES",10f,muted,true).apply { letterSpacing=.16f },LinearLayout.LayoutParams(0,-2,1f))
-        favTitle.addView(txt("QUICK LAUNCH",9f,red,true).apply { letterSpacing=.08f })
+        favTitle.addView(txt("Favourites",14f,primary,true),LinearLayout.LayoutParams(0,-2,1f))
+        favTitle.addView(txt("Edit",11f,red,true).apply { isClickable=true; setOnClickListener { showCustomize() } })
         root.addView(favTitle)
         favorites=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
-        root.addView(favorites,LinearLayout.LayoutParams(-1,dp(82)))
+        root.addView(favorites,LinearLayout.LayoutParams(-1,dp(76)))
 
         val appTitle=LinearLayout(this).apply {
             orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
             setPadding(0,dp(22),0,dp(10))
         }
-        appTitle.addView(txt("ALL APPS",10f,muted,true).apply { letterSpacing=.16f },LinearLayout.LayoutParams(0,-2,1f))
-        appTitle.addView(txt("A — Z",9f,muted,true))
+        appTitle.addView(txt("All apps",14f,primary,true),LinearLayout.LayoutParams(0,-2,1f))
+        appTitle.addView(txt("${apps.size}",11f,muted))
         root.addView(appTitle)
 
         val scroll=ScrollView(this).apply { isVerticalScrollBarEnabled=false; isFillViewport=true }
         list=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
         scroll.addView(list)
         root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(txt("TAP TO OPEN     •     LONG-PRESS FOR OPTIONS",8f,Color.rgb(82,84,94)).apply {
-            gravity=Gravity.CENTER; letterSpacing=.1f; setPadding(0,dp(12),0,dp(5))
-        })
+        
         setContentView(root)
         search.addTextChangedListener(object: TextWatcher {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
@@ -171,18 +169,18 @@ class MainActivity : Activity() {
         val name=info.loadLabel(packageManager).toString()
         return LinearLayout(this).apply {
             orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-            setPadding(dp(2),dp(8),dp(7),dp(8)); minimumHeight=dp(63)
+            setPadding(dp(2),dp(7),dp(7),dp(7)); minimumHeight=dp(58)
             isClickable=true; isFocusable=true
             setOnClickListener { launch(info) }
             setOnLongClickListener { appOptions(info); true }
             addView(ImageView(this@MainActivity).apply {
                 setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
                 scaleType=ImageView.ScaleType.FIT_CENTER
-            },LinearLayout.LayoutParams(dp(45),dp(45)))
-            addView(txt(name,16f,primary).apply {
+            },LinearLayout.LayoutParams(dp(42),dp(42)))
+            addView(txt(name,15f,primary).apply {
                 maxLines=1; ellipsize=android.text.TextUtils.TruncateAt.END
-            },LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=dp(17) })
-            addView(txt("›",23f,Color.rgb(75,77,86)))
+            },LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=dp(15) })
+            addView(txt("›",21f,Color.rgb(90,92,101)))
         }
     }
 
@@ -222,10 +220,10 @@ class MainActivity : Activity() {
                 setImageDrawable(info.loadIcon(packageManager)); contentDescription=name
                 scaleType=ImageView.ScaleType.FIT_CENTER
             },LinearLayout.LayoutParams(dp(45),dp(45)))
-            item.addView(txt(name,9f,muted).apply {
+            item.addView(txt(name,10f,muted).apply {
                 gravity=Gravity.CENTER; maxLines=1
                 ellipsize=android.text.TextUtils.TruncateAt.END
-            },LinearLayout.LayoutParams(dp(62),dp(20)).apply { topMargin=dp(7) })
+            },LinearLayout.LayoutParams(dp(64),dp(20)).apply { topMargin=dp(6) })
             favorites.addView(item,LinearLayout.LayoutParams(0,-1,1f))
         }
     }
@@ -242,11 +240,11 @@ class MainActivity : Activity() {
             val name=info.loadLabel(packageManager).toString()
             val letter=name.firstOrNull()?.uppercaseChar()?.toString() ?: "#"
             if(q.isEmpty() && letter!=last) {
-                list.addView(txt(letter,10f,red,true).apply { setPadding(dp(2),dp(12),0,dp(3)) })
+                list.addView(txt(letter,10f,red,true).apply { setPadding(dp(2),dp(10),0,dp(4)) })
                 last=letter
             }
             list.addView(makeAppRow(info))
-            list.addView(View(this).apply { setBackgroundColor(Color.rgb(34,35,42)) },
+            list.addView(View(this).apply { setBackgroundColor(Color.rgb(31,32,38)) },
                 LinearLayout.LayoutParams(-1,dp(1)).apply { leftMargin=dp(62) })
         }
         if(shown.isEmpty()) list.addView(txt("No matching apps",14f,muted).apply {
@@ -268,8 +266,8 @@ class MainActivity : Activity() {
         clock.typeface=clockTypeface()
     }
     private fun showCustomize() {
-        AlertDialog.Builder(this).setTitle("Customize ONYX")
-            .setItems(arrayOf("Clock appearance","Backgrounds / wallpaper","Add widget","Accent colour")) { _,i ->
+        AlertDialog.Builder(this).setTitle("Home screen")
+            .setItems(arrayOf("Clock","Wallpaper","Add widget","Accent colour")) { _,i ->
                 when(i) { 0->clockOptions(); 1->backgroundOptions(); 2->pickWidget(); 3->showSettings() }
             }.show()
     }
@@ -277,7 +275,7 @@ class MainActivity : Activity() {
         val options=arrayOf("12-hour clock","24-hour clock","12-hour + seconds","24-hour + seconds",
             "Clean font","Bold font","Serif font","Monospace font","Smaller clock","Larger clock",
             "White text","ONYX red text","Blue text")
-        AlertDialog.Builder(this).setTitle("Clock customization").setItems(options) { _,i ->
+        AlertDialog.Builder(this).setTitle("Clock style").setItems(options) { _,i ->
             val e=prefs.edit()
             when(i) {
                 0->e.putString("clock_format","h:mm"); 1->e.putString("clock_format","HH:mm")
@@ -292,7 +290,7 @@ class MainActivity : Activity() {
         }.show()
     }
     private fun backgroundOptions() {
-        AlertDialog.Builder(this).setTitle("Background")
+        AlertDialog.Builder(this).setTitle("Wallpaper")
             .setItems(arrayOf("ONYX black","Crimson glow","Midnight blue","Purple dusk","Choose photo")) { _,i ->
                 when(i) {
                     0,1,2,3 -> { prefs.edit().remove("wallpaper").putString("background",arrayOf("black","red","blue","purple")[i]).apply(); applyWallpaper() }
