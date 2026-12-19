@@ -36,6 +36,11 @@ function showModal(title, html) {
   closePanels();
 }
 
+async function launchDiscord() {
+  const result = await window.onyx.openDiscord();
+  showToast(result.ok ? "Launching Discord…" : result.message);
+}
+
 async function launchOpera() {
   const result = await window.onyx.openOperaGX();
   showToast(result.ok ? "Launching Opera GX…" : result.message);
@@ -58,6 +63,7 @@ function openApp(name) {
       <div class="launch-grid">
         <button class="launch-card" data-game="roblox"><b class="launch-icon">R</b><strong>Roblox</strong><small>Open Roblox home</small></button>
         <button class="launch-card" data-game="steam"><b class="launch-icon">S</b><strong>Steam</strong><small>Open Steam client</small></button>
+        <button class="launch-card" data-launch="discord"><b class="launch-icon">D</b><strong>Discord</strong><small>Chat & voice</small></button>
         <button class="launch-card" data-launch="opera"><b class="launch-icon">◉</b><strong>Opera GX</strong><small>Gaming browser</small></button>
       </div><p class="hint">These shortcuts open the apps or services installed on your PC. ONYX does not modify game clients.</p>`);
   } else if (name === "files") {
@@ -129,7 +135,9 @@ $("quick-theme").addEventListener("click", () => {
 });
 $("quick-monitor").addEventListener("click", () => openApp("monitor"));
 $("quick-files").addEventListener("click", () => openFolder("downloads"));
-$("opera-button").addEventListener("click", launchOpera);
+$("discord-button").addEventListener("click", launchDiscord);
+$("dock-discord").addEventListener("click", launchDiscord);
+$("dock-opera").addEventListener("click", launchOpera);
 $("dock-opera").addEventListener("click", launchOpera);
 $("dock-games").addEventListener("click", () => openApp("games"));
 $("open-monitor").addEventListener("click", () => openApp("monitor"));
@@ -143,6 +151,7 @@ document.addEventListener("click", (event) => {
   if (appButton) openApp(appButton.dataset.app);
   if (gameButton) launchGame(gameButton.dataset.game);
   if (launchButton?.dataset.launch === "opera") launchOpera();
+  if (launchButton?.dataset.launch === "discord") launchDiscord();
   if (folderButton) openFolder(folderButton.dataset.folder);
 });
 $("app-search").addEventListener("input", (event) => {
