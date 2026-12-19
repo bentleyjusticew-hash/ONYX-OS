@@ -11,7 +11,7 @@
   <div class="desktop" id="desktop">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">O</span><span>ONYX <b>OS</b></span></div>
-      <div class="topbar-center"><span class="status-dot"></span> SYSTEM ONLINE <span class="version">PREVIEW 0.2</span></div>
+      <div class="topbar-center"><span class="status-dot"></span> SYSTEM ONLINE <span class="version">PREVIEW 0.3</span></div>
       <div class="topbar-right"><span id="date"></span><strong id="clock"></strong><button class="icon-button" id="quick-button" title="Quick settings">☷</button></div>
     </header>
 
@@ -35,6 +35,7 @@
       <div class="section-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Applications</h2></div><span class="section-note">PINNED TO DESKTOP</span></div>
       <section class="desktop-grid" aria-label="Desktop applications">
         <button class="app-tile featured" data-app="games"><span class="tile-icon">▣</span><span class="tile-name">Game Center</span><small>Roblox · Steam · Games</small></button>
+        <button class="app-tile" id="discord-button"><span class="tile-icon discord">◌</span><span class="tile-name">Discord</span><small>Chat & voice</small></button>
         <button class="app-tile" id="opera-button"><span class="tile-icon opera">◉</span><span class="tile-name">Opera GX</span><small>Your main browser</small></button>
         <button class="app-tile" data-app="files"><span class="tile-icon">▰</span><span class="tile-name">File Manager</span><small>Browse your folders</small></button>
         <button class="app-tile" data-app="settings"><span class="tile-icon">⚙</span><span class="tile-name">Settings</span><small>Personalise ONYX</small></button>
@@ -47,7 +48,7 @@
 
     <nav class="dock" aria-label="ONYX taskbar">
       <button class="dock-start" id="start-button" aria-label="Open Start menu">O</button><span class="dock-divider"></span>
-      <button class="dock-app active" id="dock-home" title="ONYX Desktop">⌂</button><button class="dock-app" id="dock-opera" title="Opera GX">◉</button><button class="dock-app" id="dock-games" title="Game Center">▣</button>
+      <button class="dock-app active" id="dock-home" title="ONYX Desktop">⌂</button><button class="dock-app" id="dock-discord" title="Discord">◌</button><button class="dock-app" id="dock-opera" title="Opera GX">◉</button><button class="dock-app" id="dock-games" title="Game Center">▣</button>
       <div class="dock-spacer"></div><button class="tray-button" id="tray-button"><span class="status-dot"></span><span id="tray-time"></span>⌃</button>
     </nav>
 
@@ -55,6 +56,7 @@
       <div class="start-heading"><div class="brand-mark">O</div><div><b>ONYX OS</b><small>Quick launch</small></div></div>
       <input class="start-search" id="app-search" placeholder="Search apps…" autocomplete="off">
       <div id="start-app-list">
+        <button class="start-item" data-launch="discord"><span>◌</span> Discord <small>Chat & voice</small></button>
         <button class="start-item" data-launch="opera"><span>◉</span> Opera GX <small>Browser</small></button>
         <button class="start-item" data-app="games"><span>▣</span> Game Center <small>Library</small></button>
         <button class="start-item" data-app="files"><span>▰</span> File Manager <small>Folders</small></button>
