@@ -13,16 +13,8 @@ dbus-x11
 
 # Hardware, networking and audio
 network-manager
-network-manager-gnome
 wpasupplicant
 wireless-tools
-firmware-linux
-firmware-linux-nonfree
-firmware-misc-nonfree
-firmware-iwlwifi
-firmware-realtek
-firmware-amd-graphics
-firmware-nvidia-graphics
 pipewire-audio
 pavucontrol
 bluez
@@ -41,7 +33,6 @@ gnome-disk-utility
 gparted
 timeshift
 flatpak
-software-properties-gtk
 synaptic
 curl
 wget
@@ -49,10 +40,8 @@ git
 unzip
 p7zip-full
 htop
-neofetch
 
 # Gaming foundation
-steam-installer
 gamemode
 mangohud
 
