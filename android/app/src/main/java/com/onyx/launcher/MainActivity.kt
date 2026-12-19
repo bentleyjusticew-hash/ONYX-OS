@@ -24,7 +24,8 @@ class MainActivity : Activity() {
     private val bg = Color.rgb(9, 10, 13)
     private val primary = Color.rgb(245, 245, 248)
     private val muted = Color.rgb(145, 146, 155)
-    private val red = Color.rgb(239, 48, 67)
+    private var red = Color.rgb(239, 48, 67)
+    private lateinit var prefs: android.content.SharedPreferences
     private lateinit var clock: TextView
     private lateinit var search: EditText
     private lateinit var favorites: LinearLayout
@@ -45,6 +46,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences("onyx_launcher", MODE_PRIVATE)
+        red = prefs.getInt("accent", Color.rgb(239, 48, 67))
         window.statusBarColor=bg
         window.navigationBarColor=bg
         window.decorView.systemUiVisibility=0
@@ -60,7 +63,10 @@ class MainActivity : Activity() {
         }
         val top=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
         top.addView(txt("ONYX",12f,red,true).apply { letterSpacing=.3f },LinearLayout.LayoutParams(0,-2,1f))
-        top.addView(txt("PERSONAL SPACE  /  01",9f,muted,true).apply { letterSpacing=.08f })
+        top.addView(txt("SETTINGS  ⚙",9f,red,true).apply {
+            letterSpacing=.08f; isClickable=true; setPadding(dp(10),dp(8),0,dp(8))
+            setOnClickListener { showSettings() }
+        })
         root.addView(top)
 
         clock=txt("",66f,primary).apply { includeFontPadding=false; setPadding(0,dp(27),0,0) }
@@ -127,10 +133,15 @@ class MainActivity : Activity() {
 
     private fun appOptions(info: ResolveInfo) {
         val name=info.loadLabel(packageManager).toString()
-        AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("Open app","App info")) { _,which ->
-            if (which==0) launch(info) else startActivity(Intent(
-                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                android.net.Uri.parse("package:"+info.activityInfo.packageName)))
+        val pinned = prefs.getStringSet("favorites", emptySet())?.contains(info.activityInfo.packageName) == true
+        val actions = arrayOf("Open app", "App info", if (pinned) "Remove from favourites" else "Add to favourites")
+        AlertDialog.Builder(this).setTitle(name).setItems(actions) { _,which ->
+            when (which) {
+                0 -> launch(info)
+                1 -> startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:"+info.activityInfo.packageName)))
+                2 -> toggleFavourite(info)
+            }
         }.show()
     }
 
@@ -153,11 +164,30 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun toggleFavourite(info: ResolveInfo) {
+        val current = (prefs.getStringSet("favorites", emptySet()) ?: emptySet()).toMutableSet()
+        val pkg = info.activityInfo.packageName
+        if (!current.add(pkg)) current.remove(pkg)
+        prefs.edit().putStringSet("favorites", current).apply()
+        render(search.text?.toString().orEmpty())
+    }
+
+    private fun showSettings() {
+        val labels = arrayOf("ONYX Red", "Crimson", "Electric Blue", "Violet", "Emerald")
+        val colors = intArrayOf(Color.rgb(239,48,67), Color.rgb(190,35,55), Color.rgb(55,145,255), Color.rgb(155,95,255), Color.rgb(45,190,125))
+        AlertDialog.Builder(this).setTitle("ONYX settings")
+            .setItems(labels) { _, index ->
+                red = colors[index]
+                prefs.edit().putInt("accent", red).apply()
+                build()
+                refreshApps()
+            }.setNegativeButton("Close", null).show()
+    }
+
     private fun renderFavorites() {
         favorites.removeAllViews()
-        val preferred=listOf("com.google.android.youtube","com.android.chrome","com.spotify.music","com.discord","com.google.android.apps.maps")
-        val pinned=preferred.mapNotNull { p -> apps.firstOrNull { it.activityInfo.packageName==p } }
-            .ifEmpty { apps.take(5) }.take(5)
+        val pinnedPackages = prefs.getStringSet("favorites", emptySet()) ?: emptySet()
+        val pinned = apps.filter { it.activityInfo.packageName in pinnedPackages }.take(5)
         pinned.forEach { info ->
             val name=info.loadLabel(packageManager).toString()
             val item=LinearLayout(this).apply {
